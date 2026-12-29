@@ -20,7 +20,7 @@
   <!--PackageId, Version-->
   <PropertyGroup>
     <PackageId>Excubo.Blazor.Diagrams</PackageId>
-    <Version>4.1.142</Version>
+    <Version>4.1.149</Version>
   </PropertyGroup>
   <!--Self Include-->
   <ItemGroup>
