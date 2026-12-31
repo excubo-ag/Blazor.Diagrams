@@ -20,8 +20,10 @@ namespace Excubo.Blazor.Diagrams
                 originalCoordinates = new Point(anchor.RelativeX, anchor.RelativeY);
                 anchor.Node = null;
                 anchor.NodeId = null;
+                link.IsEndpointDragging = true;
                 anchor.RelativeX = e.RelativeXToOrigin(diagram);
                 anchor.RelativeY = e.RelativeYToOrigin(diagram);
+                link.TriggerStateHasChanged();
             }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
@@ -47,6 +49,7 @@ namespace Excubo.Blazor.Diagrams
             }
             private void FixNodeAnchor(MouseEventArgs e, NodeBase node)
             {
+                link.IsEndpointDragging = false;
                 var (x, y) = (node != null) ? e.RelativeTo(node) : e.RelativeToOrigin(diagram);
                 diagram.Changes.NewAndDo(new ChangeAction(() =>
                 {
@@ -61,6 +64,7 @@ namespace Excubo.Blazor.Diagrams
                 }));
                 diagram.Overview?.TriggerUpdate();
                 link.Deselect();
+                link.TriggerStateHasChanged();
                 link.Links.OnModified?.Invoke(link);
             }
         }

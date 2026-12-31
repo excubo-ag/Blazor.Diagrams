@@ -6,7 +6,7 @@
 }
 @using (var temporary_culture = new CultureSwapper())
 {
-    <g transform="scale(@Zoom)">
+    <g transform="scale(@Zoom)" pointer-events="@(IsEndpointDragging ? "none" : null)">
         @if (ControlPoints.Count == 4)
         {
             var arrow_size = ArrowSize ?? Width * 2;

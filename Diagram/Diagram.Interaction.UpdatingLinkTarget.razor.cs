@@ -14,6 +14,8 @@ namespace Excubo.Blazor.Diagrams
             {
                 this.link = link;
                 referencePoint = new Point(e.ClientX, e.ClientY);
+                link.IsEndpointDragging = true;
+                link.TriggerStateHasChanged();
             }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
@@ -38,6 +40,7 @@ namespace Excubo.Blazor.Diagrams
 
             private void EndLink(MouseEventArgs e, NodeBase node)
             {
+                link.IsEndpointDragging = false;
                 if (node != null)
                 {
                     link.Target.Node = node;
@@ -50,6 +53,7 @@ namespace Excubo.Blazor.Diagrams
                     link.Target.RelativeY = e.RelativeYToOrigin(diagram);
                 }
                 link.Deselect();
+                link.TriggerStateHasChanged();
                 link.Links.OnModified?.Invoke(link);
                 diagram.Overview?.TriggerUpdate();
                 diagram.Changes.New(new ChangeAction(() => { diagram.Links.Add(link); }, () => { diagram.Links.Remove(link); }));
