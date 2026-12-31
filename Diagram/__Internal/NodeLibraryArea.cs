@@ -25,8 +25,7 @@ namespace Excubo.Blazor.Diagrams.__Internal
                 var i = 2;
                 foreach (var (key, value) in AdditionalAttributes)
                 {
-                    if (key == "class"
-                     || key == "style")
+                    if (key == "style")
                     {
                         continue;
                     }
