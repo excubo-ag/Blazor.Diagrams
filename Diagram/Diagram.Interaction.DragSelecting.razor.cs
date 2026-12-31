@@ -14,12 +14,22 @@ namespace Excubo.Blazor.Diagrams
             }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
+                if ((e.Buttons & 1) == 0)
+                {
+                    StopSelectionByRegion();
+                    return new Default(this);
+                }
                 UpdateSelectionByRegion(e);
                 return this;
             }
             public override InteractionState OnMouseDown(MouseEventArgs e)
             {
-                throw new InvalidOperationException($"The mouse cannot be pressed while the state is {nameof(DragSelecting)}");
+                if (e.Button != 0)
+                {
+                    return this;
+                }
+                StopSelectionByRegion();
+                return new Default(this).OnMouseDown(e);
             }
             public override InteractionState OnMouseUp(MouseEventArgs e)
             {
