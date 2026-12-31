@@ -27,7 +27,7 @@ namespace Excubo.Blazor.Diagrams
         /// Any other parameter will be applied to the diagram div.
         /// </summary>
         [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; }
-        private string additional_style => (AdditionalAttributes == null || !AdditionalAttributes.ContainsKey("style")) ? null : AdditionalAttributes["style"].ToString();
+        private string additional_style => (AdditionalAttributes == null || !AdditionalAttributes.ContainsKey("style")) ? null : AdditionalAttributes["style"]?.ToString();
         private IEnumerable<KeyValuePair<string, object>> other_additional_attributes => AdditionalAttributes?.Where(kv => kv.Key != "style");
     }
 }
