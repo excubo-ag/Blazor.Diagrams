@@ -17,8 +17,8 @@
             var start_x = Arrow == Arrow.Both ? arrow_size * Math.Cos(start_angle) : 0;
             var start_y = Arrow == Arrow.Both ? arrow_size * Math.Sin(start_angle) : 0;
             var end_angle = start_angle + Math.PI;
-            var end_x = (Arrow == Arrow.Target || Arrow == Arrow.Both) ? 6 * Math.Cos(end_angle) : 0;
-            var end_y = (Arrow == Arrow.Target || Arrow == Arrow.Both) ? 6 * Math.Sin(end_angle) : 0;
+            var end_x = (Arrow == Arrow.Target || Arrow == Arrow.Both) ? arrow_size * Math.Cos(end_angle) : 0;
+            var end_y = (Arrow == Arrow.Target || Arrow == Arrow.Both) ? arrow_size * Math.Sin(end_angle) : 0;
             <line x1="@(ControlPoints[0].X + start_x)"
                   y1="@(ControlPoints[0].Y + start_y)"
                   x2="@(ControlPoints[1].X + end_x)"
