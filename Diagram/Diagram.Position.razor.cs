@@ -58,6 +58,7 @@ namespace Excubo.Blazor.Diagrams
         public void OnResize(Dimensions dimensions)
         {
             (CanvasWidth, CanvasHeight) = (dimensions.Width, dimensions.Height);
+            Nodes?.ReRenderIfOffCanvasChanged();
             UpdateOverview();
         }
         public void Dispose()

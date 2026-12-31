@@ -36,6 +36,14 @@ namespace Excubo.Blazor.Diagrams
         {
             return Height;
         }
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            if (NodeLibrary == null && Diagram != null && Diagram.CanvasWidth > 0)
+            {
+                ReRenderIfOffCanvasChanged();
+            }
+        }
         protected override void OnAfterRender(bool first_render)
         {
             if (Deleted)
@@ -45,9 +53,15 @@ namespace Excubo.Blazor.Diagrams
             }
             if (NodeLibrary != null)
             {
+                var (new_x, new_y, _, _) = NodeLibrary.GetPosition(this);
+                var changed = OffCanvas || X != new_x || Y != new_y;
                 OffCanvas = false;
-                (X, Y, _, _) = NodeLibrary.GetPosition(this);
+                (X, Y) = (new_x, new_y);
                 content_reference?.TriggerStateHasChanged();
+                if (changed)
+                {
+                    StateHasChanged();
+                }
             }
             else
             {
