@@ -5,7 +5,7 @@ namespace Excubo.Blazor.Diagrams
     public partial class Diagram
     {
         private object ActiveElement { get; set; }
-        private HoverType ActiveElementType { get; set; }
+        internal HoverType ActiveElementType { get; private set; }
         internal void SetActiveElement(NodeBase node, HoverType hover_type)
         {
             ActiveElement = node;

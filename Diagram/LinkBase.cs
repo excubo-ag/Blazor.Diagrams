@@ -64,11 +64,23 @@ namespace Excubo.Blazor.Diagrams
         public bool Selected { get; private set; }
         internal void Select()
         {
-            Selected = true;
+            if (!Selected)
+            {
+                Selected = true;
+                StateHasChanged();
+            }
         }
         internal void Deselect()
         {
-            Selected = false;
+            if (Selected)
+            {
+                Selected = false;
+                StateHasChanged();
+                if (Diagram?.ActiveElementType is HoverType.Anchor or HoverType.ControlPoint)
+                {
+                    Diagram.DeactivateElement();
+                }
+            }
         }
         internal bool Deleted { get; private set; }
         internal void MarkDeleted() => Deleted = true;
