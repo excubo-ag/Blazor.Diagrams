@@ -10,7 +10,10 @@ namespace Excubo.Blazor.Diagrams.__Internal
     {
         protected override void OnParametersSet()
         {
-            Height = Width * Diagram.CanvasHeight / Diagram.CanvasWidth;
+            if (Diagram != null && Diagram.CanvasWidth > 0 && Diagram.CanvasHeight > 0)
+            {
+                Height = Width * Diagram.CanvasHeight / Diagram.CanvasWidth;
+            }
             base.OnParametersSet();
         }
         [CascadingParameter] public Diagram Diagram { get; set; }
@@ -24,35 +27,50 @@ namespace Excubo.Blazor.Diagrams.__Internal
         private double Scale { get; set; } = 1;
         private long last_trigger;
         private volatile bool render_requested;
-        private Task update_task;
+        private volatile bool full_redraw_requested;
+        private bool render_loop_running;
         internal void TriggerUpdate(bool just_pan_or_zoom = false)
         {
             render_requested = true;
-            var current = DateTime.UtcNow.Ticks;
-            if (current < last_trigger + 25 * 100 * 1000) // 25 milliseconds in between refreshes make it 40Hz if refreshes happen often.
+            if (!just_pan_or_zoom)
+            {
+                full_redraw_requested = true;
+            }
+            if (render_loop_running)
             {
                 return;
             }
-            last_trigger = current;
-            if (update_task != null && !update_task.IsCompleted)
-            {
-                return;
-            }
-            RenderAsync(just_pan_or_zoom);
+            RenderAsync();
         }
-        private async void RenderAsync(bool just_pan_or_zoom)
+        private async void RenderAsync()
         {
-            while (render_requested)
+            render_loop_running = true;
+            try
             {
-                render_requested = false;
-                update_task = CreateImgAsync(just_pan_or_zoom);
-                try
+                while (render_requested)
                 {
-                    await update_task;
+                    var current = DateTime.UtcNow.Ticks;
+                    var wait_ticks = (last_trigger + 25 * 100 * 1000) - current;
+                    if (wait_ticks > 0)
+                    {
+                        await Task.Delay(TimeSpan.FromTicks(wait_ticks));
+                    }
+                    last_trigger = DateTime.UtcNow.Ticks;
+                    render_requested = false;
+                    var just_pan_or_zoom = !full_redraw_requested;
+                    full_redraw_requested = false;
+                    try
+                    {
+                        await CreateImgAsync(just_pan_or_zoom);
+                    }
+                    catch
+                    {
+                    }
                 }
-                catch
-                {
-                }
+            }
+            finally
+            {
+                render_loop_running = false;
             }
         }
         private Point last_point;
@@ -81,18 +99,22 @@ namespace Excubo.Blazor.Diagrams.__Internal
         private double old_max_y = double.MinValue;
         private async Task CreateImgAsync(bool just_pan_or_zoom)
         {
+            if (Diagram?.Nodes == null || Diagram.Links == null || Diagram.CanvasWidth <= 0 || Diagram.CanvasHeight <= 0)
+            {
+                return;
+            }
             Height = Width * Diagram.CanvasHeight / Diagram.CanvasWidth;
             var min_x = Diagram.NavigationSettings.Origin.X;
             var max_x = Diagram.NavigationSettings.Origin.X + Diagram.CanvasWidth / Diagram.NavigationSettings.Zoom;
             var min_y = Diagram.NavigationSettings.Origin.Y;
             var max_y = Diagram.NavigationSettings.Origin.Y + Diagram.CanvasHeight / Diagram.NavigationSettings.Zoom;
-            foreach (var node in Diagram.Nodes.all_nodes)
+            foreach (var node in Diagram.Nodes.all_nodes.Where(n => !n.Deleted))
             {
                 var margins = node.GetDrawingMargins();
                 var x = node.X - margins.Left;
                 var y = node.Y - margins.Top;
-                var r = x + node.Width + margins.Left + margins.Right;
-                var b = y + node.Height + margins.Top + margins.Bottom;
+                var r = x + node.GetWidth() + margins.Left + margins.Right;
+                var b = y + node.GetHeight() + margins.Top + margins.Bottom;
                 if (x < min_x)
                 { min_x = x; }
                 if (y < min_y)
