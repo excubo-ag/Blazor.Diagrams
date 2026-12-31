@@ -34,7 +34,10 @@ namespace Excubo.Blazor.Diagrams.__Internal
             {
                 foreach (var (fragment, key) in new_values)
                 {
-                    fragments.Add(fragment, key);
+                    if (!fragments.ContainsKey(fragment))
+                    {
+                        fragments[fragment] = key;
+                    }
                 }
                 new_values.Clear();
                 rendering_required = true;
@@ -50,33 +53,40 @@ namespace Excubo.Blazor.Diagrams.__Internal
         private readonly List<RenderFragment<string>> old_values = new List<RenderFragment<string>>();
         public void Add(RenderFragment<string> render_fragment)
         {
-            if (disposed)
+            if (disposed || render_fragment == null)
             {
                 return;
             }
             if (rendering)
             {
-                new_values.Add(render_fragment, Guid.NewGuid().ToString());
+                old_values.Remove(render_fragment);
+                if (!fragments.ContainsKey(render_fragment) && !new_values.ContainsKey(render_fragment))
+                {
+                    new_values[render_fragment] = Guid.NewGuid().ToString();
+                }
             }
-            else
+            else if (!fragments.ContainsKey(render_fragment))
             {
-                fragments.Add(render_fragment, Guid.NewGuid().ToString());
+                fragments[render_fragment] = Guid.NewGuid().ToString();
                 TryStateHasChanged();
             }
         }
         internal void Remove(RenderFragment<string> render_fragment)
         {
-            if (disposed)
+            if (disposed || render_fragment == null)
             {
                 return;
             }
             if (rendering)
             {
-                old_values.Add(render_fragment);
+                new_values.Remove(render_fragment);
+                if (!old_values.Contains(render_fragment))
+                {
+                    old_values.Add(render_fragment);
+                }
             }
-            else
+            else if (fragments.Remove(render_fragment))
             {
-                _ = fragments.Remove(render_fragment);
                 TryStateHasChanged();
             }
         }

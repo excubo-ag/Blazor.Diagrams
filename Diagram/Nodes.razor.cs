@@ -70,34 +70,36 @@ namespace Excubo.Blazor.Diagrams
         }
         internal void Add(NodeBase node)
         {
-            all_nodes.Add(node);
             if (node.Deleted)
             {
+                if (!all_nodes.Contains(node))
+                {
+                    all_nodes.Add(node);
+                }
                 node.MarkUndeleted();
                 node.AddBorderAndContent();
+                node.ReRenderIfOffCanvasChanged();
+                node.TriggerStateHasChanged();
+                Diagram.UpdateOverview();
+                OnAdd?.Invoke(node);
             }
-            else
+            else if (!all_nodes.Contains(node))
             {
                 internally_generated_nodes.Add(new NodeData { Id = node.Id, X = node.X, Y = node.Y, ChildContent = node.ChildContent, Type = node.GetType() });
-                generated_nodes_ref.TriggerStateHasChanged();
+                generated_nodes_ref?.TriggerStateHasChanged();
             }
-            OnAdd?.Invoke(node);
         }
         internal void Remove(NodeBase node)
         {
-            _ = all_nodes.Remove(node);
-            var match = internally_generated_nodes.FirstOrDefault(n => n.Id == node.Id);
-            if (match != null)
-            {
-                _ = internally_generated_nodes.Remove(match);
-                generated_nodes_ref.TriggerStateHasChanged();
-            }
-            else
-            {
-                node.MarkDeleted();
-            }
+            var removed = all_nodes.Remove(node);
+            node.MarkDeleted();
             node.RemoveBorderAndContent();
-            OnRemove?.Invoke(node);
+            node.TriggerStateHasChanged();
+            Diagram.UpdateOverview();
+            if (removed)
+            {
+                OnRemove?.Invoke(node);
+            }
         }
         public NodeBase Find(string id)
         {
