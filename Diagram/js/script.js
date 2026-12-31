@@ -7,7 +7,11 @@ window.Excubo.Diagrams = window.Excubo.Diagrams || {
     // the ro (resizeObserver) is one instance of a ResizeObserver for any diagram. It is used to identify changes in the size of nodes.
     ro: new ResizeObserver((es) => {
         for (const e of es) {
-            let el = Array.from(new Set(e.target.attributes)).find((e) => e.name.startsWith('_bl_')).name.substring(4);
+            const attr = Array.from(e.target.attributes).find((a) => a.name.startsWith('_bl_'));
+            if (!attr) {
+                continue;
+            }
+            let el = attr.name.substring(4);
             let r = window.Excubo.Diagrams.rs[el];
             if (r != undefined) {
                 r.Ref.invokeMethodAsync('OnResize', { 'Width': e.contentRect.width, 'Height': e.contentRect.height }).catch(() => { });
@@ -75,25 +79,17 @@ window.Excubo.Diagrams = window.Excubo.Diagrams || {
             return;
         }
         const d = window.Excubo.Diagrams;
-        const parents = d.rs[id].Parents;
+        if (d.rs[id] == undefined) {
+            return;
+        }
         delete d.rs[id];
-        const used_elsewhere = (p) => {
-            // check whether any other reference holds on to this parent.
-            for (const id in d.rs) {
-                const r = d.rs[id];
-                if (r != undefined && r.Parents != undefined && r.Parents.includes(p)) {
-                    return true;
+        d.mo.disconnect();
+        for (const key in d.rs) {
+            const r = d.rs[key];
+            if (r != undefined && r.Parents != undefined) {
+                for (const p of r.Parents) {
+                    d.mo.observe(p, { attributes: true });
                 }
-            }
-            return false;
-        };
-        while (true) {
-            const parent = parents.pop();
-            if (parent == undefined) {
-                break;
-            }
-            if (!used_elsewhere(parent)) {
-                d.mo.unobserve(parent);
             }
         }
     }
