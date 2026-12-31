@@ -70,50 +70,38 @@ namespace Excubo.Blazor.Diagrams
         [Parameter] public LinkType Type { get; set; }
         [CascadingParameter] public Links Links { get; set; }
         [CascadingParameter] public Diagram Diagram { get; set; }
-        private LinkType render_type;
+        private LinkType default_type;
         private LinkType RenderType
         {
             get
             {
-                if (render_type == LinkType.Default)
+                if (Type != LinkType.Default)
                 {
-                    if (Type != LinkType.Default)
-                    {
-                        render_type = Type;
-                    }
-                    else if (Links.DefaultType != LinkType.Default)
-                    {
-                        render_type = Links.DefaultType;
-                    }
-                    else
-                    {
-                        render_type = LinkType.Straight;
-                    }
+                    return Type;
                 }
-                return render_type;
+                if (default_type == LinkType.Default)
+                {
+                    default_type = (Links != null && Links.DefaultType != LinkType.Default) ? Links.DefaultType : LinkType.Straight;
+                }
+                return default_type;
             }
         }
-        private Arrow render_arrow;
+        private bool default_arrow_initialized;
+        private Arrow default_arrow;
         private Arrow RenderArrow
         {
             get
             {
-                if (render_arrow == Arrow.Default)
+                if (Arrow != Arrow.Default)
                 {
-                    if (Arrow != Arrow.Default)
-                    {
-                        render_arrow = Arrow;
-                    }
-                    else if (Links.DefaultArrow != Arrow.Default)
-                    {
-                        render_arrow = Links.DefaultArrow;
-                    }
-                    else
-                    {
-                        render_arrow = Arrow.None;
-                    }
+                    return Arrow;
                 }
-                return render_arrow;
+                if (!default_arrow_initialized)
+                {
+                    default_arrow = (Links != null && Links.DefaultArrow != Arrow.Default) ? Links.DefaultArrow : Arrow.None;
+                    default_arrow_initialized = true;
+                }
+                return default_arrow;
             }
         }
     }
