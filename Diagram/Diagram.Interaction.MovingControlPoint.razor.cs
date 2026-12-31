@@ -23,6 +23,11 @@ namespace Excubo.Blazor.Diagrams
             }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
+                if ((e.Buttons & 1) == 0)
+                {
+                    CommitChanges();
+                    return previous;
+                }
                 MoveControlPoint(e);
                 return this;
             }
@@ -45,7 +50,21 @@ namespace Excubo.Blazor.Diagrams
             {
                 var (new_x, new_y) = (controlPoint.X, controlPoint.Y);
                 var (old_x, old_y) = (originalCoordinates.X, originalCoordinates.Y);
-                diagram.Changes.New(new ChangeAction(() => { (controlPoint.X, controlPoint.Y) = (new_x, new_y); }, () => { (controlPoint.X, controlPoint.Y) = (old_x, old_y); }));
+                if (new_x == old_x && new_y == old_y)
+                {
+                    return;
+                }
+                diagram.Changes.New(new ChangeAction(() =>
+                {
+                    (controlPoint.X, controlPoint.Y) = (new_x, new_y);
+                    link.TriggerStateHasChanged();
+                    diagram.Overview?.TriggerUpdate();
+                }, () =>
+                {
+                    (controlPoint.X, controlPoint.Y) = (old_x, old_y);
+                    link.TriggerStateHasChanged();
+                    diagram.Overview?.TriggerUpdate();
+                }));
             }
         }
     }
