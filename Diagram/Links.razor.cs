@@ -24,11 +24,13 @@ namespace Excubo.Blazor.Diagrams
         /// </summary>
         [Parameter] public LinkType DefaultType { get; set; } = LinkType.Straight;
         [Parameter] public Action<LinkType> DefaultTypeChanged { get; set; }
+        internal void SetDefaultType(LinkType type) => DefaultType = type;
         /// <summary>
         /// Default arrow type for links created as <Link />
         /// </summary>
         [Parameter] public Arrow DefaultArrow { get; set; } = Arrow.None;
         [Parameter] public Action<Arrow> DefaultArrowChanged { get; set; }
+        internal void SetDefaultArrow(Arrow arrow) => DefaultArrow = arrow;
         /// <summary>
         /// Callback for when a link is added.
         /// </summary>

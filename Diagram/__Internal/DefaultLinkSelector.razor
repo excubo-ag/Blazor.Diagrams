@@ -1,13 +1,13 @@
-﻿<div style="position:relative; @(position) @(border) background-color: white; width: max-content;">
+﻿<div style="position:relative; @(position) @(border) background-color: white; width: max-content;" @onmousedown:stopPropagation @onmouseup:stopPropagation>
     <div>
-        <button @onclick="() => { Type = LinkType.Angled; Diagram.Links.DefaultType = Type; TypeChanged?.Invoke(Type); }" style="padding: 0; border:none; background-color: @(Type == LinkType.Angled ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 0 4 L 8 4 L 8 12 L 16 12" fill="none" stroke="black" /></svg></button>
-        <button @onclick="() => { Type = LinkType.Straight; Diagram.Links.DefaultType = Type; TypeChanged?.Invoke(Type); }" style="padding: 0; border: none; margin-left: -5px; background-color: @(Type == LinkType.Straight ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 0 4 L 16 12" fill="none" stroke="black" /></svg></button>
-        <button @onclick="() => { Type = LinkType.Curved; Diagram.Links.DefaultType = Type; TypeChanged?.Invoke(Type); }" style="padding: 0; border: none; margin-left: -5px; background-color: @(Type == LinkType.Curved ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 0 4 C 8 4 8 12 16 12" fill="none" stroke="black" /></svg></button>
+        <button @onclick="() => SelectType(LinkType.Angled)" style="padding: 0; border:none; background-color: @(CurrentType == LinkType.Angled ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 0 4 L 8 4 L 8 12 L 16 12" fill="none" stroke="black" /></svg></button>
+        <button @onclick="() => SelectType(LinkType.Straight)" style="padding: 0; border: none; margin-left: -5px; background-color: @(CurrentType == LinkType.Straight ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 0 4 L 16 12" fill="none" stroke="black" /></svg></button>
+        <button @onclick="() => SelectType(LinkType.Curved)" style="padding: 0; border: none; margin-left: -5px; background-color: @(CurrentType == LinkType.Curved ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 0 4 C 8 4 8 12 16 12" fill="none" stroke="black" /></svg></button>
     </div>
     <div>
-        <button @onclick="() => { Arrow = Arrow.None; Diagram.Links.DefaultArrow = Arrow; ArrowChanged?.Invoke(Arrow); }" style="padding: 0; border: none; background-color: @(Arrow == Arrow.None ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 4 8 12 8" fill="none" stroke="black" stroke-dasharray="2 1" /></svg></button>
-        <button @onclick="() => { Arrow = Arrow.Target; Diagram.Links.DefaultArrow = Arrow; ArrowChanged?.Invoke(Arrow); }" style="padding: 0; border: none; margin-left: -5px; background-color: @(Arrow == Arrow.Target ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 4 8 12 8" fill="none" stroke="black" stroke-dasharray="2 1" /><polygon points="16,8 13,6 13,10" fill="black" /></svg></button>
-        <button @onclick="() => { Arrow = Arrow.Both; Diagram.Links.DefaultArrow = Arrow; ArrowChanged?.Invoke(Arrow); }" style="padding: 0; border: none; margin-left: -5px; background-color: @(Arrow == Arrow.Both ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><polygon points="0,8 3,6 3,10" fill="black" /><path d="M 4 8 12 8" fill="none" stroke="black" stroke-dasharray="2 1" /><polygon points="16,8 13,6 13,10" fill="black" /></svg></button>
+        <button @onclick="() => SelectArrow(Arrow.None)" style="padding: 0; border: none; background-color: @(CurrentArrow == Arrow.None ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 4 8 12 8" fill="none" stroke="black" stroke-dasharray="2 1" /></svg></button>
+        <button @onclick="() => SelectArrow(Arrow.Target)" style="padding: 0; border: none; margin-left: -5px; background-color: @(CurrentArrow == Arrow.Target ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><path d="M 4 8 12 8" fill="none" stroke="black" stroke-dasharray="2 1" /><polygon points="16,8 13,6 13,10" fill="black" /></svg></button>
+        <button @onclick="() => SelectArrow(Arrow.Both)" style="padding: 0; border: none; margin-left: -5px; background-color: @(CurrentArrow == Arrow.Both ? "lightgray" : "white")"><svg viewBox="0 0 16 16" style="height:2em; width:2.5em;"><polygon points="0,8 3,6 3,10" fill="black" /><path d="M 4 8 12 8" fill="none" stroke="black" stroke-dasharray="2 1" /><polygon points="16,8 13,6 13,10" fill="black" /></svg></button>
     </div>
 </div>
 
@@ -21,7 +21,7 @@
         Position.BottomRight => "margin-left: auto; top: calc(100% - 4em);",
         Position.Bottom => "top: calc(100% - 4em); margin-left: auto; margin-right: auto;",
         Position.BottomLeft => "top: calc(100% - 4em);",
-        Position.Left => "top: calc(100% - 4em); top: calc(50% - 2em);",
+        Position.Left => "top: calc(50% - 2em);",
         Position.TopLeft => "",
         _ => ""
     };
@@ -42,4 +42,16 @@
     [Parameter] public Action<LinkType> TypeChanged { get; set; }
     [Parameter] public Arrow Arrow { get; set; }
     [Parameter] public Action<Arrow> ArrowChanged { get; set; }
+    private LinkType CurrentType => Diagram?.Links?.DefaultType ?? Type;
+    private Arrow CurrentArrow => Diagram?.Links?.DefaultArrow ?? Arrow;
+    private void SelectType(LinkType type)
+    {
+        Diagram?.Links?.SetDefaultType(type);
+        TypeChanged?.Invoke(type);
+    }
+    private void SelectArrow(Arrow arrow)
+    {
+        Diagram?.Links?.SetDefaultArrow(arrow);
+        ArrowChanged?.Invoke(arrow);
+    }
 }
