@@ -51,6 +51,7 @@ namespace Excubo.Blazor.Diagrams
         /// </summary>
         [Parameter] public RenderFragment<NodeBase> ChildContent { get; set; }
         [CascadingParameter] public Nodes Nodes { get; set; }
+        [CascadingParameter] public Diagram Diagram { get; set; }
         #endregion
         protected override void BuildRenderTree(RenderTreeBuilder builder)
         {
@@ -94,9 +95,10 @@ namespace Excubo.Blazor.Diagrams
                 {
                     return Type;
                 }
-                if (Nodes.DefaultType != NodeType.Default)
+                var default_type = Nodes?.DefaultType ?? Diagram?.Nodes?.DefaultType ?? NodeType.Default;
+                if (default_type != NodeType.Default)
                 {
-                    return Nodes.DefaultType;
+                    return default_type;
                 }
                 return NodeType.Rectangle;
             }
