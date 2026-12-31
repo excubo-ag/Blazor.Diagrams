@@ -9,12 +9,21 @@ namespace Excubo.Blazor.Diagrams
         /// </summary>
         public NodeBase Node
         {
-            get => node; set
+            get => node;
+            set
             {
-                node = value;
-                if (node != null && CoordinatesChanged != null)
+                if (node != null && coordinates_changed != null)
                 {
-                    node.PositionChanged += CoordinatesChanged;
+                    node.PositionChanged -= coordinates_changed;
+                }
+                node = value;
+                if (node != null)
+                {
+                    NodeId = node.Id;
+                    if (coordinates_changed != null)
+                    {
+                        node.PositionChanged += coordinates_changed;
+                    }
                 }
             }
         }
@@ -77,8 +86,15 @@ namespace Excubo.Blazor.Diagrams
             get => coordinates_changed;
             set
             {
+                if (node != null && coordinates_changed != null)
+                {
+                    node.PositionChanged -= coordinates_changed;
+                }
                 coordinates_changed = value;
-                Node = node; // try attaching this callback again.
+                if (node != null && coordinates_changed != null)
+                {
+                    node.PositionChanged += coordinates_changed;
+                }
             }
         }
         public override string ToString()
