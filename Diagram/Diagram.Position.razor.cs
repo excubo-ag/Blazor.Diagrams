@@ -17,13 +17,17 @@ namespace Excubo.Blazor.Diagrams
         public void ZoomToFit()
         {
             NavigationSettings.ZoomToFit();
-            Nodes.ReRenderIfOffCanvasChanged();
+            Nodes?.ReRenderIfOffCanvasChanged();
+            render_necessary = true;
+            ReRender();
             UpdateOverview(just_pan_or_zoom: true);
         }
         public void ZoomToFitCentered()
         {
             NavigationSettings.ZoomToFit(pan_to_center: true);
-            Nodes.ReRenderIfOffCanvasChanged();
+            Nodes?.ReRenderIfOffCanvasChanged();
+            render_necessary = true;
+            ReRender();
             UpdateOverview(just_pan_or_zoom: true);
         }
         private async Task GetPositionAsync()

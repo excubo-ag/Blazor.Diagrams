@@ -87,7 +87,7 @@ namespace Excubo.Blazor.Diagrams
         public bool DisablePanning { get; set; }
         internal void OnMouseWheel(WheelEventArgs e)
         {
-            if (DisableZooming)
+            if (DisableZooming || e.DeltaY == 0)
             {
                 return;
             }
@@ -130,27 +130,17 @@ namespace Excubo.Blazor.Diagrams
 
         internal void ZoomToFit(bool pan_to_center=false)
         {
+            if (Diagram?.Nodes == null || Diagram.CanvasWidth <= 0 || Diagram.CanvasHeight <= 0)
+            {
+                return;
+            }
             var non_deleted_nodes = Diagram.Nodes.all_nodes.Where(n => !n.Deleted).ToList();
             if (non_deleted_nodes.Any())
             {
-                var min_x = non_deleted_nodes.Min(n => n.X);
-                var max_x = non_deleted_nodes.Max(n => n.X);
-                var max_x_node = non_deleted_nodes.FirstOrDefault(n => n.X == max_x);
-                if (max_x_node == null)
-                {
-                    // this is not a normal situation, abort!
-                    return;
-                }
-                max_x += max_x_node.GetWidth();
-                var min_y = non_deleted_nodes.Min(n => n.Y);
-                var max_y = non_deleted_nodes.Max(n => n.Y);
-                var max_y_node = non_deleted_nodes.FirstOrDefault(n => n.Y == max_y);
-                if (max_y_node == null)
-                {
-                    // this is not a normal situation, abort!
-                    return;
-                }
-                max_y += max_y_node.GetHeight();
+                var min_x = non_deleted_nodes.Min(n => n.X - n.GetDrawingMargins().Left);
+                var max_x = non_deleted_nodes.Max(n => n.X + n.GetWidth() + n.GetDrawingMargins().Right);
+                var min_y = non_deleted_nodes.Min(n => n.Y - n.GetDrawingMargins().Top);
+                var max_y = non_deleted_nodes.Max(n => n.Y + n.GetHeight() + n.GetDrawingMargins().Bottom);
                 var zoom_x = (min_x == max_x) ? double.MaxValue : .9 * Diagram.CanvasWidth / (max_x - min_x);
                 var zoom_y = (min_y == max_y) ? double.MaxValue : .9 * Diagram.CanvasHeight / (max_y - min_y);
                 var zoom = Math.Min(zoom_x, zoom_y);
@@ -162,7 +152,7 @@ namespace Excubo.Blazor.Diagrams
                 }
                 if (pan_to_center)
                 {
-                    (Origin.X, Origin.Y) = (min_x - Math.Abs((Diagram.CanvasWidth / 2) / zoom - (max_x - min_x) / 2), min_y - Math.Abs((Diagram.CanvasHeight / 2) / zoom - (max_y - min_y) / 2));
+                    (Origin.X, Origin.Y) = (min_x - ((Diagram.CanvasWidth / 2) / zoom - (max_x - min_x) / 2), min_y - ((Diagram.CanvasHeight / 2) / zoom - (max_y - min_y) / 2));
                 }
                 else
                 {
