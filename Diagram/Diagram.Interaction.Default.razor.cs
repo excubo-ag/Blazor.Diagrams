@@ -49,6 +49,12 @@ namespace Excubo.Blazor.Diagrams
             }
             public override InteractionState OnMouseDown(MouseEventArgs e)
             {
+                if (diagram.ActiveElementType is HoverType.Anchor or HoverType.ControlPoint
+                    || (diagram.ActiveElement is NodeBase active_node && active_node.Deleted)
+                    || (diagram.ActiveElement is LinkBase active_link && active_link.Deleted))
+                {
+                    diagram.DeactivateElement();
+                }
                 switch (diagram.ActiveElementType)
                 {
                     case HoverType.Unknown when !e.CtrlKey && !e.ShiftKey:
