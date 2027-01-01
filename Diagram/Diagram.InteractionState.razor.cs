@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components.Web;
+using System;
 
 namespace Excubo.Blazor.Diagrams
 {
@@ -18,16 +19,19 @@ namespace Excubo.Blazor.Diagrams
 
             public virtual InteractionState OnKeyPress(KeyboardEventArgs e)
             {
-                if (e.Key == "z" && e.CtrlKey && !e.ShiftKey)
+                if (this is Default or ModifyingLink)
                 {
-                    diagram.Changes.Undo();
-                    diagram.Overview?.TriggerUpdate();
-                }
-                else if ((e.Key == "Z" && e.CtrlKey && e.ShiftKey)
-                      || (e.Key == "y" && e.CtrlKey && !e.ShiftKey))
-                {
-                    diagram.Changes.Redo();
-                    diagram.Overview?.TriggerUpdate();
+                    if (string.Equals(e.Key, "z", StringComparison.OrdinalIgnoreCase) && e.CtrlKey && !e.ShiftKey)
+                    {
+                        diagram.Changes.Undo();
+                        diagram.Overview?.TriggerUpdate();
+                    }
+                    else if ((string.Equals(e.Key, "z", StringComparison.OrdinalIgnoreCase) && e.CtrlKey && e.ShiftKey)
+                          || (string.Equals(e.Key, "y", StringComparison.OrdinalIgnoreCase) && e.CtrlKey && !e.ShiftKey))
+                    {
+                        diagram.Changes.Redo();
+                        diagram.Overview?.TriggerUpdate();
+                    }
                 }
                 return this;
             }

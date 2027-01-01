@@ -15,6 +15,10 @@ namespace Excubo.Blazor.Diagrams
             }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
+                if ((e.Buttons & 1) == 0)
+                {
+                    return new Default(this);
+                }
                 Pan(e);
                 return this;
             }
