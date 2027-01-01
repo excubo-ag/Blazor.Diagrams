@@ -969,13 +969,13 @@ namespace Excubo.Blazor.Diagrams
                 var n = new MNode(CurveFactory.CreateRectangle(new Rectangle(node.X, node.Y, node.X + node.GetWidth(), node.Y + node.GetHeight())));
                 graph.Nodes.Add(n);
             }
-            foreach (var link in all_links)
+            var valid_links = all_links
+                .Where(l => l.Source?.Node != null && l.Target?.Node != null && all_nodes.Contains(l.Source.Node) && all_nodes.Contains(l.Target.Node))
+                .ToList();
+            foreach (var link in valid_links)
             {
-                if (link.Source.Node != null && link.Target.Node != null)
-                {
-                    var e = new Edge(graph.Nodes[all_nodes.IndexOf(link.Source.Node)], graph.Nodes[all_nodes.IndexOf(link.Target.Node)]);
-                    graph.Edges.Add(e);
-                }
+                var e = new Edge(graph.Nodes[all_nodes.IndexOf(link.Source.Node)], graph.Nodes[all_nodes.IndexOf(link.Target.Node)]);
+                graph.Edges.Add(e);
             }
             LayoutAlgorithmSettings settings = Algorithm switch
             {
@@ -993,17 +993,14 @@ namespace Excubo.Blazor.Diagrams
             }
             if (PreservePorts)
                 return;
-            foreach (var (link, glink) in all_links.Zip(graph.Edges, (a, b) => (a, b)))
+            foreach (var (link, glink) in valid_links.Zip(graph.Edges, (a, b) => (a, b)))
             {
-                if (link.Source.Node != null && link.Target.Node != null)
-                {
-                    var raw_angle = Math.Atan2(glink.Target.Center.Y - glink.Source.Center.Y, glink.Target.Center.X - glink.Source.Center.X) * 180 / Math.PI + 450;
-                    var iangle = (int)Math.Floor(raw_angle) % 360;
-                    var angle = iangle / 45;
-                    link.Source.Port = ToPort(angle);
-                    link.Target.Port = ToPort((angle + 4) % 8);
-                    link.TriggerStateHasChanged();
-                }
+                var raw_angle = Math.Atan2(glink.Target.Center.Y - glink.Source.Center.Y, glink.Target.Center.X - glink.Source.Center.X) * 180 / Math.PI + 472.5;
+                var iangle = (int)Math.Floor(raw_angle) % 360;
+                var angle = iangle / 45;
+                link.Source.Port = ToPort(angle);
+                link.Target.Port = ToPort((angle + 4) % 8);
+                link.TriggerStateHasChanged();
             }
         }
         private static Position ToPort(int angle)
