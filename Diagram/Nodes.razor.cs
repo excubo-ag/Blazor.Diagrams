@@ -99,6 +99,19 @@ namespace Excubo.Blazor.Diagrams
             node.RemoveBorderAndContent();
             OnRemove?.Invoke(node);
         }
+        internal void CancelNewNode(NodeBase node)
+        {
+            _ = all_nodes.Remove(node);
+            node.MarkDeleted();
+            node.RemoveBorderAndContent();
+            var match = internally_generated_nodes.FirstOrDefault(n => n.Id == node.Id);
+            if (match != null)
+            {
+                _ = internally_generated_nodes.Remove(match);
+                generated_nodes_ref?.TriggerStateHasChanged();
+            }
+            Diagram.UpdateOverview();
+        }
         public NodeBase Find(string id)
         {
             return all_nodes.FirstOrDefault(n => n.Id == id);

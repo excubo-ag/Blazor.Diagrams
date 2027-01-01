@@ -113,6 +113,18 @@ namespace Excubo.Blazor.Diagrams
             }
             OnRemove?.Invoke(link);
         }
+        internal void CancelNewLink(LinkBase link)
+        {
+            _ = all_links.Remove(link);
+            link.MarkDeleted();
+            var match = internally_generated_links.FirstOrDefault(l => l.Source == link.Source && l.Target == link.Target);
+            if (match != null)
+            {
+                _ = internally_generated_links.Remove(match);
+                generated_links_ref?.TriggerStateHasChanged();
+            }
+            Diagram.UpdateOverview();
+        }
         internal void AddNewLink(NodeBase node, MouseEventArgs e, Action<LinkBase> on_link_create)
         {
             var source_point = new NodeAnchor
