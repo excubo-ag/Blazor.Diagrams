@@ -62,6 +62,7 @@ namespace Excubo.Blazor.Diagrams
         [CascadingParameter] public Diagram Diagram { get; set; }
         [CascadingParameter(Name = nameof(IsInternallyGenerated))] public bool IsInternallyGenerated { get; set; }
         public bool Selected { get; private set; }
+        internal bool IsEndpointDragging { get; set; }
         internal void Select()
         {
             Selected = true;
