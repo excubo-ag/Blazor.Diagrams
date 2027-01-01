@@ -90,18 +90,23 @@ namespace Excubo.Blazor.Diagrams
         public void Run()
         {
             runIsRequested = true;
-            if (Diagram != null && Diagram.IsInitialized && Diagram.Nodes != null && Diagram.Nodes.all_nodes.Any() && Diagram.Nodes.all_nodes.All(n => n.HasSize) && Diagram.Links != null)
+            if (Diagram != null && Diagram.IsInitialized && Diagram.Nodes != null && Diagram.Links != null)
             {
-                Diagram.DisableRendering();
-                try
+                var active_nodes = Diagram.Nodes.all_nodes.Where(n => !n.Deleted).ToList();
+                var active_links = Diagram.Links.all_links.Where(l => !l.Deleted).ToList();
+                if (active_nodes.Any() && active_nodes.All(n => n.HasSize))
                 {
-                    Layout(Diagram.Nodes.all_nodes, Diagram.Links.all_links);
-                    Diagram.UpdateOverview();
-                }
-                finally
-                {
-                    Diagram.EnableRendering();
-                    runIsRequested = false;
+                    Diagram.DisableRendering();
+                    try
+                    {
+                        Layout(active_nodes, active_links);
+                        Diagram.UpdateOverview();
+                    }
+                    finally
+                    {
+                        Diagram.EnableRendering();
+                        runIsRequested = false;
+                    }
                 }
             }
         }
@@ -153,11 +158,14 @@ namespace Excubo.Blazor.Diagrams
                 // 3. Layout time!
                 ArrangeNodes(links_by_source_this_group, links_by_target_this_group, layers, offset);
                 // 4. fix link positions. This is easy, because we work top down, except when we have upwards arrows (cycles) or ltr/rtl arrows.
-                ArrangeLinks(all_links_this_group, layers);
+                if (!PreservePorts)
+                {
+                    ArrangeLinks(all_links_this_group, layers);
+                }
                 var is_vertical = Algorithm is Algorithm.TreeVertical or Algorithm.TreeVerticalBottomUp or Algorithm.TreeVerticalTopDown;
                 offset = is_vertical
-                    ? layers.Last().Max(n => n.Y + n.Height + n.GetDrawingMargins().Bottom)
-                    : layers.Last().Max(n => n.X + n.Width + n.GetDrawingMargins().Right);
+                    ? layers.Last().Max(n => n.Y + n.GetHeight() + n.GetDrawingMargins().Bottom)
+                    : layers.Last().Max(n => n.X + n.GetWidth() + n.GetDrawingMargins().Right);
                 offset += separation_between_groups;
             }
             foreach (var node in all_nodes)
@@ -397,26 +405,30 @@ namespace Excubo.Blazor.Diagrams
 
             IEnumerable<(NodeBase Node, double Position, bool IsLeftMargin)> NodeWithLeftOrRightMargin(NodeBase n)
             {
-                yield return (n, position(n) - space(n) / 2 - top_or_left_margin(n), true);
-                yield return (n, position(n) + space(n) / 2 + bottom_or_right_margin(n), false);
+                yield return (n, position(n) - top_or_left_margin(n), true);
+                yield return (n, position(n) + space(n) + bottom_or_right_margin(n), false);
             }
 
             var nodes_ordered_by_position = layers.SelectMany(layer => layer)
                 .SelectMany(NodeWithLeftOrRightMargin)
-                .OrderBy(n => n.Position) // order the nodes by their position
+                .OrderBy(n => n.Position)
+                .ThenByDescending(n => n.IsLeftMargin)
                 .ToList();
+            var open_nodes = 0;
             for (int i = 0; i + 1 < nodes_ordered_by_position.Count; ++i)
             {
                 var left = nodes_ordered_by_position[i];
+                open_nodes += left.IsLeftMargin ? 1 : -1;
                 var right = nodes_ordered_by_position[i + 1];
-                if (left.IsLeftMargin || !right.IsLeftMargin)
+                if (open_nodes != 0 || left.IsLeftMargin || !right.IsLeftMargin)
                 {
                     continue;
                 }
-                // we are now looking at the right-most position of the left node and the left-most position of the right node
+                // we are now looking at the right-most position of the left node and the left-most position of the right node across an empty cross-layer gap
                 var separation = right.Position - left.Position;
                 if (separation > in_layer_separation)
                 {
+                    var delta = separation - in_layer_separation;
                     for (int j = i + 1; j < nodes_ordered_by_position.Count; ++j)
                     {
                         if (!nodes_ordered_by_position[j].IsLeftMargin)
@@ -424,7 +436,7 @@ namespace Excubo.Blazor.Diagrams
                             // only nodes that have their left margin further right than the left node should be moved
                             continue;
                         }
-                        adjust_position(nodes_ordered_by_position[j].Node, position(nodes_ordered_by_position[j].Node) - (separation - in_layer_separation));
+                        adjust_position(nodes_ordered_by_position[j].Node, position(nodes_ordered_by_position[j].Node) - delta);
                     }
                 }
             }
