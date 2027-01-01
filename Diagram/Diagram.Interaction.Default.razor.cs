@@ -26,10 +26,19 @@ namespace Excubo.Blazor.Diagrams
                     if (diagram.Group.Nodes.Any())
                     {
                         var nodes = diagram.Group.Nodes.ToList();
+                        if (diagram.ActiveElement is NodeBase active && nodes.Contains(active))
+                        {
+                            diagram.DeactivateElement();
+                        }
                         diagram.Changes.NewAndDo(new ChangeAction(() =>
                         {
                             foreach (var node in nodes)
                             {
+                                node.Deselect();
+                                if (diagram.Group.Contains(node))
+                                {
+                                    diagram.Group.Remove(node);
+                                }
                                 diagram.Nodes.Remove(node);
                             }
                         }, () =>

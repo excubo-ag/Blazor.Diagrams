@@ -90,28 +90,31 @@ namespace Excubo.Blazor.Diagrams
         {
             if (link.Deleted)
             {
-                all_links.Add(link);
+                if (!all_links.Contains(link))
+                {
+                    all_links.Add(link);
+                }
                 link.MarkUndeleted();
+                link.TriggerStateHasChanged();
+                Diagram.UpdateOverview();
+                OnAdd?.Invoke(link);
             }
-            else
+            else if (!all_links.Contains(link))
             {
                 internally_generated_links.Add(new LinkData { Source = link.Source, Target = link.Target, Arrow = link.Arrow, Type = link.GetType(), OnCreate = (_) => { } });
-                OnAdd?.Invoke(link);
+                generated_links_ref?.TriggerStateHasChanged();
             }
         }
         internal void Remove(LinkBase link)
         {
-            _ = all_links.Remove(link);
-            var match = internally_generated_links.FirstOrDefault(l => l.Source == link.Source && l.Target == link.Target);
-            if (match != null)
+            var removed = all_links.Remove(link);
+            link.MarkDeleted();
+            link.TriggerStateHasChanged();
+            Diagram.UpdateOverview();
+            if (removed)
             {
-                _ = internally_generated_links.Remove(match);
+                OnRemove?.Invoke(link);
             }
-            else
-            {
-                link.MarkDeleted();
-            }
-            OnRemove?.Invoke(link);
         }
         internal void CancelNewLink(LinkBase link)
         {

@@ -106,7 +106,7 @@ namespace Excubo.Blazor.Diagrams
                     UpdateControlPoints();
                 }
             }
-            if (Links.Register(this))
+            if (!Deleted && Links != null && Links.Register(this))
             {
                 OnCreate?.Invoke(this);
             }

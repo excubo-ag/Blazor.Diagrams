@@ -24,7 +24,15 @@ namespace Excubo.Blazor.Diagrams
                 if (e.Key == "Delete" || e.Key == "Backspace")
                 {
                     link.Deselect();
-                    diagram.Changes.NewAndDo(new ChangeAction(() => diagram.Links.Remove(link), () => diagram.Links.Add(link)));
+                    if (diagram.ActiveElement == link || diagram.ActiveElementType is HoverType.Anchor or HoverType.ControlPoint)
+                    {
+                        diagram.DeactivateElement();
+                    }
+                    diagram.Changes.NewAndDo(new ChangeAction(() =>
+                    {
+                        link.Deselect();
+                        diagram.Links.Remove(link);
+                    }, () => diagram.Links.Add(link)));
                     diagram.Overview?.TriggerUpdate();
                     return new Default(this);
                 }

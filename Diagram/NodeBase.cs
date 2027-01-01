@@ -114,8 +114,14 @@ namespace Excubo.Blazor.Diagrams
         }
         internal void AddBorderAndContent()
         {
-            Diagram.AddNodeContentFragment(content);
-            Diagram.AddNodeBorderFragment(actual_border);
+            if (content != null)
+            {
+                Diagram.AddNodeContentFragment(content);
+            }
+            if (actual_border != null)
+            {
+                Diagram.AddNodeBorderFragment(actual_border);
+            }
         }
         private bool content_added;
         protected void AddNodeContent()
@@ -198,10 +204,10 @@ namespace Excubo.Blazor.Diagrams
             if (!Deleted)
             {
                 AddNodeContent();
-            }
-            if (Nodes != null)
-            {
-                Nodes.Register(this);
+                if (Nodes != null)
+                {
+                    Nodes.Register(this);
+                }
             }
             base.OnParametersSet();
         }
