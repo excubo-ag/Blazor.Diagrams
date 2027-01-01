@@ -80,11 +80,15 @@ namespace Excubo.Blazor.Diagrams
         internal void TriggerStateHasChanged() => StateHasChanged();
         internal void ReRenderIfOffCanvasChanged()
         {
+            if (Diagram == null || NodeLibrary != null)
+            {
+                return;
+            }
             var (LeftMargin, TopMargin, RightMargin, BottomMargin) = GetDrawingMargins();
             var left = X - LeftMargin;
-            var right = X + Width + RightMargin;
+            var right = X + GetWidth() + RightMargin;
             var top = Y - TopMargin;
-            var bottom = Y + Height + BottomMargin;
+            var bottom = Y + GetHeight() + BottomMargin;
             var value = right < Diagram.NavigationSettings.Origin.X
                 || bottom < Diagram.NavigationSettings.Origin.Y
                 || left > Diagram.NavigationSettings.Origin.X + Diagram.CanvasWidth / Diagram.NavigationSettings.Zoom
