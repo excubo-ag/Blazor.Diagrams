@@ -15,6 +15,16 @@ namespace Excubo.Blazor.Diagrams
                 this.link = link;
                 referencePoint = new Point(e.ClientX, e.ClientY);
             }
+            public override InteractionState OnKeyPress(KeyboardEventArgs e)
+            {
+                if (e.Key == "Escape")
+                {
+                    link.Deselect();
+                    diagram.Links.CancelNewLink(link);
+                    return new Default(this);
+                }
+                return this;
+            }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
                 FollowCursorForLinkTarget(e);
@@ -29,8 +39,9 @@ namespace Excubo.Blazor.Diagrams
                 var node = diagram.ActiveElement as NodeBase;
                 if (node == null && !link.Links.AllowFreeFloatingLinks)
                 {
-                    // free-floating links are not allowed and this action would not attach the link to a node
-                    return this;
+                    link.Deselect();
+                    diagram.Links.CancelNewLink(link);
+                    return new Default(this);
                 }
                 EndLink(e, node);
                 return new Default(this);

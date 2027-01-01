@@ -42,15 +42,25 @@ namespace Excubo.Blazor.Diagrams
         [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; }
         internal void AttachAnchorsTo(NodeBase node)
         {
-            if (Source.NodeId == node.Id)
+            if (Source != null && Source.NodeId == node.Id)
             {
+                if (Source.Node != null)
+                {
+                    Source.Node.SizeChanged -= SizeChanged;
+                }
                 Source.Node = node;
+                node.SizeChanged -= SizeChanged;
                 node.SizeChanged += SizeChanged;
                 FixAnchor(Source);
             }
-            if (Target.NodeId == node.Id)
+            if (Target != null && Target.NodeId == node.Id)
             {
+                if (Target.Node != null)
+                {
+                    Target.Node.SizeChanged -= SizeChanged;
+                }
                 Target.Node = node;
+                node.SizeChanged -= SizeChanged;
                 node.SizeChanged += SizeChanged;
                 FixAnchor(Target);
             }
@@ -79,18 +89,28 @@ namespace Excubo.Blazor.Diagrams
             {
                 if (Source.NodeId != null)
                 {
+                    if (Source.Node != null)
+                    {
+                        Source.Node.SizeChanged -= SizeChanged;
+                    }
                     Source.Node = Diagram.Nodes.Find(Source.NodeId);
                     if (Source.Node != null)
                     {
+                        Source.Node.SizeChanged -= SizeChanged;
                         Source.Node.SizeChanged += SizeChanged;
                     }
                     FixAnchor(Source);
                 }
                 if (Target.NodeId != null)
                 {
+                    if (Target.Node != null)
+                    {
+                        Target.Node.SizeChanged -= SizeChanged;
+                    }
                     Target.Node = Diagram.Nodes.Find(Target.NodeId);
                     if (Target.Node != null)
                     {
+                        Target.Node.SizeChanged -= SizeChanged;
                         Target.Node.SizeChanged += SizeChanged;
                     }
                     FixAnchor(Target);
@@ -176,8 +196,14 @@ namespace Excubo.Blazor.Diagrams
         }
         private void SizeChanged(NodeBase node)
         {
-            var anchor = Source.Node == node ? Source : Target;
-            FixAnchor(anchor);
+            if (Source?.Node == node)
+            {
+                FixAnchor(Source);
+            }
+            if (Target?.Node == node)
+            {
+                FixAnchor(Target);
+            }
         }
         private static void FixAnchor(NodeAnchor anchor)
         {
@@ -188,15 +214,23 @@ namespace Excubo.Blazor.Diagrams
         }
         public void Dispose()
         {
-            if (Source.Node != null)
+            if (Source != null)
             {
-                Source.Node.SizeChanged -= SizeChanged;
+                if (Source.Node != null)
+                {
+                    Source.Node.SizeChanged -= SizeChanged;
+                }
+                Source.CoordinatesChanged = null;
             }
-            if (Target.Node != null)
+            if (Target != null)
             {
-                Target.Node.SizeChanged -= SizeChanged;
+                if (Target.Node != null)
+                {
+                    Target.Node.SizeChanged -= SizeChanged;
+                }
+                Target.CoordinatesChanged = null;
             }
-            Links.Deregister(this);
+            Links?.Deregister(this);
         }
     }
 }
