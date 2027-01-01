@@ -1,5 +1,6 @@
 ﻿using Excubo.Blazor.Diagrams.Extensions;
 using Microsoft.AspNetCore.Components.Web;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Excubo.Blazor.Diagrams
@@ -9,17 +10,22 @@ namespace Excubo.Blazor.Diagrams
         private sealed class MovingNodeOrNodeGroup : InteractionState
         {
             private readonly Point referencePoint;
-            private readonly Point originalCoordinates;
+            private readonly List<(NodeBase Node, double X, double Y)> originalPositions;
             private readonly NodeBase grabbedNode;
 
             public MovingNodeOrNodeGroup(InteractionState previous, NodeBase node, MouseEventArgs e) : base(previous)
             {
                 referencePoint = new Point(e.ClientX, e.ClientY);
-                originalCoordinates = new Point(node.X, node.Y);
+                originalPositions = diagram.Group.Nodes.Where(n => n.Movable).Select(n => (n, n.X, n.Y)).ToList();
                 grabbedNode = node;
             }
             public override InteractionState OnMouseMove(MouseEventArgs e)
             {
+                if ((e.Buttons & 1) == 0)
+                {
+                    StopMove(diagram);
+                    return new Default(this);
+                }
                 MoveGroup(diagram, e);
                 return this;
             }
@@ -41,28 +47,26 @@ namespace Excubo.Blazor.Diagrams
             }
             private void StopMove(Diagram diagram)
             {
-                var (delta_x, delta_y) = (grabbedNode.X - originalCoordinates.X, grabbedNode.Y - originalCoordinates.Y);
-                if (delta_x != 0 || delta_y != 0)
+                if (originalPositions.Any(p => p.Node.X != p.X || p.Node.Y != p.Y))
                 {
-                    var nodes = diagram.Group.Nodes.ToList();
-                    var positions = nodes.Select(n => (X: n.X, Y: n.Y)).ToList();
-                    var old_positions = nodes.Select(n => (X: n.X - delta_x, Y: n.Y - delta_y)).ToList();
+                    var moved_nodes = originalPositions.Where(p => p.Node.X != p.X || p.Node.Y != p.Y).ToList();
+                    var new_positions = moved_nodes.Select(p => (p.Node, X: p.Node.X, Y: p.Node.Y)).ToList();
                     diagram.Changes.New(new ChangeAction(() =>
                     {
-                        foreach (var (node, position) in nodes.Zip(positions, (n, p) => (n, p)))
+                        foreach (var (node, x, y) in new_positions)
                         {
-                            node.MoveTo(position.X, position.Y);
+                            node.MoveTo(x, y);
                             node.TriggerStateHasChanged();
                         }
                     }, () =>
                     {
-                        foreach (var (node, position) in nodes.Zip(old_positions, (n, p) => (n, p)))
+                        foreach (var (node, x, y) in moved_nodes)
                         {
-                            node.MoveTo(position.X, position.Y);
+                            node.MoveTo(x, y);
                             node.TriggerStateHasChanged();
                         }
                     }));
-                    foreach (var node in nodes)
+                    foreach (var (node, _, _) in moved_nodes)
                     {
                         diagram.Nodes.OnModified?.Invoke(node);
                     }
@@ -72,7 +76,10 @@ namespace Excubo.Blazor.Diagrams
                     grabbedNode.Deselect();
                     diagram.Group.Clear();
                 }
-                diagram.node_library_wrapper.NewNodeAddingInProgress = false;
+                if (diagram.node_library_wrapper != null)
+                {
+                    diagram.node_library_wrapper.NewNodeAddingInProgress = false;
+                }
                 diagram.Overview?.TriggerUpdate();
             }
         }
