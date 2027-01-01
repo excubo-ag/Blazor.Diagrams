@@ -2,8 +2,8 @@
 @using Excubo.Blazor.Diagrams.Extensions
 @using (var temporary_culture = new CultureSwapper())
 {
-<div style="position:relative; width: calc(@(Width)px + 2em); @(position) @(border) background-color: @BackgroundColor; padding: 1em">
-    <svg style="position:relative; width: @(Width)px; height: @(Height)px; pointer-events: all" @onmousemove="OnMouseMove" @onmousemove:stopPropagation>
+<div style="position:relative; width: calc(@(Width)px + 2em); @(position) @(border) background-color: @BackgroundColor; padding: 1em" @onmousedown:stopPropagation @onmouseup:stopPropagation>
+    <svg style="position:relative; width: @(Width)px; height: @(Height)px; pointer-events: all" @onmousedown="OnMouseMove" @onmousemove="OnMouseMove" @onmousemove:stopPropagation>
         @{
             var half_stroke = ViewableAreaBorderWidth / 2;
             <g transform="translate(@(ViewLeft + half_stroke) @(ViewTop + half_stroke))">
